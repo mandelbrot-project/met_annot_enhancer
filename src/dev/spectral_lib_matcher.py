@@ -186,16 +186,16 @@ def main(query_file_path,
             i += 1
         cosinegreedy = CosineGreedy(tolerance=float(msms_mz_tol))
         data = []
-        for (x,y) in tzip(idx_row,idx_col):
-            if x<y:
-                msms_score, n_matches = cosinegreedy.pair(chunk[x], spectrums_db_cleaned[y])[()]
-                if (msms_score>float(min_cos)) & (n_matches>int(min_peaks)):
-                    feature_id = scans_id_map[x]
-                    data.append({'msms_score':msms_score,
-                                'matched_peaks':n_matches,
-                                'feature_id': feature_id,
-                                'reference_id':y + 1,
-                                'short_inchikey': spectrums_db_cleaned[y].get("compound_name")})
+        for query_index, reference_index in tzip(idx_row, idx_col):
+            reference = spectrums_db_cleaned[reference_index]
+            msms_score, n_matches = cosinegreedy.pair(chunk[query_index], reference)[()]
+            if (msms_score>float(min_cos)) & (n_matches>int(min_peaks)):
+                feature_id = scans_id_map[query_index]
+                data.append({'msms_score':msms_score,
+                             'matched_peaks':n_matches,
+                             'feature_id': feature_id,
+                             'reference_id':reference_index + 1,
+                             'short_inchikey': reference.get("compound_name")})
         df = pd.DataFrame(data)
         df.to_csv(output_file_path, mode='a', header=not os.path.exists(output_file_path), sep = '\t')
 
