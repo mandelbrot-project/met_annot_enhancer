@@ -1,0 +1,21 @@
+[project]
+name = "met-annot-enhancer"
+version = "0.0.0"
+description = "Taxonomically and structurally informed metabolite annotation scripts"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pandas",
+    "matchms",
+    "tqdm",
+    "plotly",
+    "pyyaml",
+    "chembl-webresource-client",
+    "pivottablejs",
+    "ipython",  # Required by pivottablejs at import time.
+    "opentree",
+]
+
+[tool.uv]
+package = false
+# RDKit and llvmlite stopped publishing Intel macOS wheels after these releases.
+constraint-dependencies = ["rdkit<=2025.9.3", "llvmlite<=0.44.0"]

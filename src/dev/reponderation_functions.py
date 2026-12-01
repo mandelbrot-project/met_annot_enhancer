@@ -95,7 +95,7 @@ def taxonomical_reponderator(dt_isdb_results, min_score_taxo_ms1):
 
     for col_ref, col_att, col_match in zip(cols_ref, cols_att, cols_match):
 
-            dt_isdb_results[col_ref].fillna('Unknown', inplace=True)
+            dt_isdb_results[col_ref] = dt_isdb_results[col_ref].fillna('Unknown')
             dt_isdb_results[col_ref] = dt_isdb_results[col_ref].apply(lambda x: [x])
             dt_isdb_results[col_match] = [list(set(a).intersection(set(b))) for a, b in zip(dt_isdb_results[col_ref], dt_isdb_results[col_att])] # Allows to compare 2 lists
             dt_isdb_results[col_match] = dt_isdb_results[col_match].apply(lambda y: np.nan if len(y)==0 else y)
@@ -142,8 +142,8 @@ def taxonomical_reponderator(dt_isdb_results, min_score_taxo_ms1):
     dt_isdb_results['rank_spec_taxo'] = dt_isdb_results.groupby(
         'feature_id')['msms_score_taxo'].rank(method='dense', ascending=False)
 
-    dt_isdb_results = dt_isdb_results.groupby(["feature_id"]).apply(
-        lambda x: x.sort_values(["rank_spec_taxo"], ascending=True)).reset_index(drop=True)
+    dt_isdb_results = dt_isdb_results.sort_values(
+        ['feature_id', 'rank_spec_taxo'], kind='stable', ignore_index=True)
 
 
     print('Total number of annotations after filtering MS1 annotations not reweighted at the minimal taxonomical level: ' +

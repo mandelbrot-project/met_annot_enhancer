@@ -207,7 +207,7 @@ dt_isdb_results["msms_score"] = pd.to_numeric(
 dt_isdb_results['rank_spec'] = dt_isdb_results[['feature_id', 'msms_score']].groupby(
     'feature_id')['msms_score'].rank(method='dense', ascending=False)
 
-dt_isdb_results.reset_index(inplace=True, drop=True)
+dt_isdb_results.index = pd.RangeIndex(len(dt_isdb_results))
 
 # now we merge with the Occurences DB metadata after selection of our columns of interest
 
@@ -221,7 +221,7 @@ cols_to_use = ['structure_wikidata','structure_inchikey', 'structure_inchi',
 
 dt_isdb_results = pd.merge(
     left=dt_isdb_results, right=dt_isdb_metadata[cols_to_use], left_on='short_inchikey', right_on='short_inchikey', how='outer')
-dt_isdb_results.dropna(subset=['feature_id'], inplace=True)
+dt_isdb_results = dt_isdb_results.dropna(subset=['feature_id'])
 
 print('Total number of annotations with unique biosource per line: ' +
       str(len(dt_isdb_results)))
@@ -237,9 +237,9 @@ print('Total number of annotations with unique biosource per line: ' +
 dt_samples_metadata = samples_metadata_loader(samples_metadata_table_path=paths_dic['samples_metadata_table_path'],
                                               organism_header=params_list['repond_params']['organism_header'])
 
-dt_samples_metadata = dt_samples_metadata.replace('nd', np.NaN)
+dt_samples_metadata = dt_samples_metadata.replace('nd', np.nan)
 
-dt_samples_metadata.dropna(inplace=True)
+dt_samples_metadata = dt_samples_metadata.dropna()
 
 # We test here another option which would be to duplicate rows directly at the metadata level when multiples sources are detected
 

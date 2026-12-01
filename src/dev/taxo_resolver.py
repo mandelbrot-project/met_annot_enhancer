@@ -41,7 +41,7 @@ def taxa_lineage_appender(samples_metadata, organism_header, do_taxo_resolving, 
     # Now we want to get the taxonomic information for each of the samples
     # so we first want to extract the species information from the metadata file
 
-    samples_metadata[organism_header].dropna(inplace=True)
+    samples_metadata = samples_metadata.dropna(subset=[organism_header])
     samples_metadata[organism_header] = samples_metadata[organism_header].str.lower()
     samples_metadata[organism_header] = samples_metadata[organism_header].str.strip()
     species = samples_metadata[organism_header].unique()
@@ -136,7 +136,7 @@ def taxa_lineage_appender(samples_metadata, organism_header, do_taxo_resolving, 
                 'class', 'order', 'family', 'tribe', 'genus', 'unique_name']
 
     df_tax_lineage_filtered_flat = df_tax_lineage_filtered_flat.reindex(
-        columns=col_list, fill_value=np.NaN)
+        columns=col_list, fill_value=np.nan)
 
     # We now rename our columns of interest
     renaming_dict = {'domain': 'query_otol_domain',

@@ -11,7 +11,6 @@ import shlex
 import subprocess
 import json
 from pandas import json_normalize
-from chembl_webresource_client.new_client import new_client
 from tqdm import tqdm
 from pivottablejs import pivot_ui
 
@@ -241,14 +240,13 @@ def annotation_table_formatter(dt_input, keep_lowest_taxon, min_score_taxo_ms1, 
 
         dt_input['lowest_matched_taxon'] = dt_input['matched_species']
         dt_input['lowest_matched_taxon'] = dt_input['lowest_matched_taxon'].replace(
-            'nan', np.NaN)
+            'nan', np.nan)
         col_matched = ['matched_genus', 'matched_tribe', 'matched_family', 'matched_order',
                        'matched_order', 'matched_phylum', 'matched_kingdom', 'matched_domain']
         for col in col_matched:
             dt_input[col] = dt_input[col].replace(
-                'nan', np.NaN)
-            dt_input['lowest_matched_taxon'].fillna(
-                dt_input[col], inplace=True)
+                'nan', np.nan)
+            dt_input['lowest_matched_taxon'] = dt_input['lowest_matched_taxon'].fillna(dt_input[col])
 
         annot_attr = ['rank_spec', 'msms_score', 'libname', 'structure_wikidata', 'structure_inchikey', 'structure_inchi', 'structure_smiles', 'structure_molecular_formula', 'adduct',
                       'structure_exact_mass', 'structure_nameTraditional', 'structure_taxonomy_npclassifier_01pathway', 'structure_taxonomy_npclassifier_02superclass',
@@ -283,17 +281,16 @@ def annotation_table_formatter(dt_input, keep_lowest_taxon, min_score_taxo_ms1, 
 
     # Cytoscape formatting 
 
-    all_columns = list(dt_input) # Creates list of all column headers
-    
-    dt_input[all_columns] = dt_input[all_columns].astype(str)
+    # Pandas 3 keeps missing values as NaN even after astype(str).
+    # Empty fields retain their position in the pipe-delimited annotations.
+    dt_input[annot_attr] = dt_input[annot_attr].astype(str).fillna('')
 
     gb_spec = {c: '|'.join for c in annot_attr}
 
     for c in comp_attr:
         gb_spec[c] = 'first'
 
-    dt_output_cyto = dt_input.groupby('feature_id').agg(gb_spec)
-    dt_output_cyto.reset_index(inplace=True)
+    dt_output_cyto = dt_input.groupby('feature_id').agg(gb_spec).reset_index()
 
     return dt_output_flat, dt_output_cyto
 
@@ -310,6 +307,10 @@ def chembl_id_fetcher(df_input):
     """
 
     # fetching CHEMBL infos
+
+    # Importing the client requests its schema from EBI; do this only for
+    # jobs that actually request ChEMBL enrichment.
+    from chembl_webresource_client.new_client import new_client
 
     molecule = new_client.molecule
 

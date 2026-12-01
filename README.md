@@ -8,18 +8,22 @@ A set of script to proceed to metabolite annotation results enhancement using ta
 `git clone https://github.com/mandelbrot-project/met_annot_enhancer.git`
 
 
-## 2. Set the correct environment
+## 2. Set up the Python environment
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if needed.
+From the repository root, run:
 
-The requested package can be installed by creating a conda environment and activating it.
+```sh
+uv sync
+```
 
-Use the following line for environment creation 
+uv installs Python 3.11 if necessary and creates an isolated `.venv` with
+the dependencies recorded in `uv.lock`. No activation is required. To use
+the environment interactively, run `source .venv/bin/activate`.
 
-`conda env create -f environment.yml`
-
-And this one to activate it 
-
-`conda activate met_annot_enhancer_env`
+After pulling updates, run `uv sync --locked` to keep the environment aligned
+with the lockfile. The annotation scripts support the locked NumPy 2 and
+Pandas 3 versions.
 
 # Requirements 
 ## A FBMN job on GNPS
@@ -56,6 +60,10 @@ options:
     - set to False it you already downloaded a GNPS FBMN
   - **do_spectral_match: True**
     - will perform MS2 matching using db_file_path .mgf
+  - **do_chembl_match: True**
+    - Look up ChEMBL IDs using the EBI service. Set to `False` in
+      `configs/user_defined/default.yaml` if EBI is unavailable; annotation
+      then runs without ChEMBL IDs. Re-enable when the service recovers.
   - **keep_lowest_taxon: False**
     - for clarity un outputs, just keep the lowest taxon matched
   - **output_plots: True**
@@ -114,9 +122,19 @@ repond_params:
   
 ## 2. Launch the job
 
-From the home folder of this repository. In the activated conda environment.
+From the repository root, run:
 
-`python src/dev/nb.py`
+```sh
+uv run python src/dev/nb.py
+```
+
+Taxonomical reweighting ranks annotations within each feature before
+component-level chemical-consensus reweighting. Both stages use `feature_id`
+to keep annotations associated with their source features.
+
+The Cytoscape export joins candidate annotation fields with `|` for each
+feature. Missing fields become empty entries so candidates stay aligned;
+the flat export retains missing values and numeric scores.
 
 
 # References
